@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HemoChain — Blood. Secured. Rewarded.</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #E8193C;
+  --red-deep: #9B0A22;
+  --red-glow: #FF2D55;
+  --gold: #F5A623;
+  --gold-light: #FFD166;
+  --teal: #0ECFC0;
+  --teal-dark: #09A89B;
+  --dark: #0A0A0F;
+  --dark-2: #111118;
+  --dark-3: #1A1A26;
+  --dark-4: #22223A;
+  --glass: rgba(255,255,255,0.04);
+  --glass-border: rgba(255,255,255,0.08);
+  --text: #F0EEF5;
+  --text-muted: rgba(240,238,245,0.5);
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--dark);
+  color: var(--text);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* CUSTOM CURSOR */
+.cursor {
+  width: 12px; height: 12px;
+  background: var(--red-glow);
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none; z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+  mix-blend-mode: screen;
+}
+.cursor-ring {
+  width: 36px; height: 36px;
+  border: 1px solid rgba(232,25,60,0.4);
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none; z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease-out, width 0.3s, height 0.3s;
+}
+body:has(a:hover) .cursor, body:has(button:hover) .cursor { width: 20px; height: 20px; }
+
+/* NOISE OVERLAY */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 1; opacity: 0.3;
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 48px;
+  background: rgba(10,10,15,0.8);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+}
+.nav-logo {
+  font-family: var(--font-display);
+  font-size: 22px; font-weight: 800;
+  color: var(--red-glow);
+  letter-spacing: -0.5px;
+}
+.nav-logo span { color: var(--gold); }
+.nav-links { display: flex; gap: 36px; list-style: none; }
+.nav-links a {
+  font-family: var(--font-body); font-size: 14px; font-weight: 500;
+  color: var(--text-muted); text-decoration: none;
+  letter-spacing: 0.5px; transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--text); }
+.nav-cta {
+  background: var(--red); color: #fff;
+  border: none; padding: 10px 24px;
+  border-radius: 6px; font-family: var(--font-body);
+  font-size: 14px; font-weight: 600;
+  cursor: none; letter-spacing: 0.5px;
+  transition: background 0.2s, transform 0.2s;
+}
+.nav-cta:hover { background: var(--red-glow); transform: translateY(-1px); }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex; align-items: center;
+  position: relative; overflow: hidden;
+  padding: 120px 48px 80px;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 80% at 70% 50%, rgba(232,25,60,0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 20% 80%, rgba(14,207,192,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 30% 30% at 80% 20%, rgba(245,166,35,0.06) 0%, transparent 50%);
+}
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+.hero-content { position: relative; z-index: 2; max-width: 680px; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(232,25,60,0.1); border: 1px solid rgba(232,25,60,0.3);
+  border-radius: 100px; padding: 6px 16px;
+  font-family: var(--font-mono); font-size: 11px; color: var(--red-glow);
+  letter-spacing: 1px; text-transform: uppercase; margin-bottom: 28px;
+  animation: fadeUp 0.6s ease both;
+}
+.badge-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--red-glow);
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.6); }
+}
+h1 {
+  font-family: var(--font-display);
+  font-size: clamp(52px, 7vw, 96px);
+  font-weight: 800; line-height: 0.95;
+  letter-spacing: -3px;
+  animation: fadeUp 0.6s 0.1s ease both;
+}
+h1 .accent { color: var(--red-glow); }
+h1 .accent-gold { color: var(--gold); }
+.hero-sub {
+  font-size: 18px; line-height: 1.6;
+  color: var(--text-muted); margin-top: 24px; max-width: 520px;
+  animation: fadeUp 0.6s 0.2s ease both;
+}
+.hero-actions {
+  display: flex; gap: 16px; margin-top: 40px; flex-wrap: wrap;
+  animation: fadeUp 0.6s 0.3s ease both;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--red), var(--red-deep));
+  color: #fff; border: none; padding: 16px 36px;
+  border-radius: 8px; font-family: var(--font-display);
+  font-size: 15px; font-weight: 700; cursor: none;
+  letter-spacing: 0.3px; position: relative; overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 8px 32px rgba(232,25,60,0.35);
+}
+.btn-primary::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  opacity: 0; transition: opacity 0.2s;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 48px rgba(232,25,60,0.5); }
+.btn-primary:hover::after { opacity: 1; }
+.btn-secondary {
+  background: transparent; color: var(--text);
+  border: 1px solid var(--glass-border); padding: 16px 36px;
+  border-radius: 8px; font-family: var(--font-display);
+  font-size: 15px; font-weight: 600; cursor: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+.btn-secondary:hover { border-color: rgba(255,255,255,0.2); background: var(--glass); }
+
+/* Hero Stats */
+.hero-stats {
+  position: absolute; right: 48px; top: 50%;
+  transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 20px;
+  animation: fadeUp 0.6s 0.4s ease both;
+}
+.stat-card {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: 12px; padding: 20px 28px;
+  backdrop-filter: blur(20px); min-width: 180px;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.stat-card:hover { border-color: rgba(232,25,60,0.3); transform: translateX(-4px); }
+.stat-value {
+  font-family: var(--font-display); font-size: 36px; font-weight: 800;
+  color: var(--red-glow); letter-spacing: -1px; line-height: 1;
+}
+.stat-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; letter-spacing: 0.5px; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* SCROLLING TICKER */
+.ticker {
+  background: var(--red);
+  padding: 12px 0; overflow: hidden; position: relative; z-index: 2;
+}
+.ticker-inner {
+  display: flex; gap: 0;
+  animation: ticker 20s linear infinite;
+  white-space: nowrap;
+}
+.ticker-item {
+  font-family: var(--font-mono); font-size: 12px;
+  color: rgba(255,255,255,0.9); padding: 0 40px;
+  letter-spacing: 1px; text-transform: uppercase;
+}
+.ticker-sep { color: rgba(255,255,255,0.4); }
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* SECTIONS */
+section { position: relative; z-index: 2; }
+
+.section-tag {
+  font-family: var(--font-mono); font-size: 11px;
+  color: var(--teal); letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 16px; display: block;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 4vw, 56px);
+  font-weight: 800; letter-spacing: -2px; line-height: 1.05;
+}
+.section-sub {
+  font-size: 16px; color: var(--text-muted); line-height: 1.7;
+  max-width: 500px; margin-top: 12px;
+}
+
+/* MODULES SECTION */
+.modules-section {
+  padding: 120px 48px;
+  background: var(--dark-2);
+}
+.modules-header { margin-bottom: 72px; }
+.modules-grid {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 2px; background: var(--glass-border);
+  border-radius: 20px; overflow: hidden;
+}
+.module-card {
+  background: var(--dark-2); padding: 52px 44px;
+  position: relative; overflow: hidden;
+  transition: background 0.3s;
+}
+.module-card:hover { background: var(--dark-3); }
+.module-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 3px;
+  opacity: 0; transition: opacity 0.3s;
+}
+.module-card:nth-child(1)::before { background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+.module-card:nth-child(2)::before { background: linear-gradient(90deg, var(--red), var(--red-glow)); }
+.module-card:nth-child(3)::before { background: linear-gradient(90deg, var(--teal-dark), var(--teal)); }
+.module-card:hover::before { opacity: 1; }
+
+.module-icon {
+  width: 56px; height: 56px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; margin-bottom: 28px;
+}
+.icon-gold { background: rgba(245,166,35,0.12); }
+.icon-red { background: rgba(232,25,60,0.12); }
+.icon-teal { background: rgba(14,207,192,0.12); }
+
+.module-num {
+  font-family: var(--font-mono); font-size: 11px;
+  color: var(--text-muted); letter-spacing: 2px;
+  text-transform: uppercase; margin-bottom: 12px; display: block;
+}
+.module-name {
+  font-family: var(--font-display); font-size: 28px;
+  font-weight: 800; letter-spacing: -1px; margin-bottom: 16px;
+}
+.module-desc {
+  font-size: 15px; color: var(--text-muted); line-height: 1.7;
+  margin-bottom: 28px;
+}
+.module-features { list-style: none; }
+.module-features li {
+  font-size: 13px; color: var(--text-muted);
+  padding: 8px 0; border-bottom: 1px solid var(--glass-border);
+  display: flex; align-items: center; gap: 10px;
+}
+.module-features li:last-child { border-bottom: none; }
+.feat-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+.dot-gold { background: var(--gold); }
+.dot-red { background: var(--red-glow); }
+.dot-teal { background: var(--teal); }
+
+/* IRON AVATAR SECTION */
+.avatar-section {
+  padding: 120px 48px;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 80px; align-items: center;
+}
+.avatar-stage {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 24px;
+}
+.avatar-container {
+  width: 240px; height: 300px;
+  position: relative; cursor: none;
+}
+/* SVG Avatar */
+.avatar-svg { width: 100%; height: 100%; }
+
+.avatar-status-bar {
+  width: 100%; background: var(--dark-3);
+  border-radius: 100px; height: 8px; overflow: hidden;
+}
+.avatar-status-fill {
+  height: 100%; border-radius: 100px;
+  transition: width 1s ease, background 1s ease;
+  background: linear-gradient(90deg, var(--red), var(--gold));
+}
+.avatar-label {
+  font-family: var(--font-mono); font-size: 12px;
+  color: var(--text-muted); letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.iron-controls {
+  display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+}
+.iron-btn {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  color: var(--text); padding: 10px 20px; border-radius: 8px;
+  font-family: var(--font-mono); font-size: 11px;
+  letter-spacing: 1px; text-transform: uppercase;
+  cursor: none; transition: all 0.2s;
+}
+.iron-btn:hover { background: rgba(232,25,60,0.15); border-color: rgba(232,25,60,0.4); }
+.iron-btn.active { background: rgba(232,25,60,0.2); border-color: var(--red); color: var(--red-glow); }
+
+.avatar-info { }
+.avatar-stats-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 16px; margin-top: 36px;
+}
+.mini-stat {
+  background: var(--dark-3); border: 1px solid var(--glass-border);
+  border-radius: 12px; padding: 20px;
+  transition: border-color 0.3s;
+}
+.mini-stat:hover { border-color: rgba(14,207,192,0.3); }
+.mini-stat-val {
+  font-family: var(--font-display); font-size: 28px;
+  font-weight: 800; color: var(--teal); letter-spacing: -1px;
+}
+.mini-stat-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+/* MEAL COACH SECTION */
+.meal-section {
+  padding: 120px 48px;
+  background: var(--dark-2);
+}
+.meal-interface {
+  display: grid; grid-template-columns: 1.2fr 0.8fr;
+  gap: 40px; margin-top: 64px;
+}
+.meal-upload-zone {
+  background: var(--dark-3);
+  border: 2px dashed var(--glass-border);
+  border-radius: 20px; padding: 52px;
+  text-align: center;
+  transition: border-color 0.3s, background 0.3s;
+  cursor: none; position: relative; overflow: hidden;
+}
+.meal-upload-zone:hover {
+  border-color: rgba(245,166,35,0.4);
+  background: rgba(245,166,35,0.04);
+}
+.meal-upload-icon { font-size: 52px; margin-bottom: 16px; display: block; }
+.meal-upload-title {
+  font-family: var(--font-display); font-size: 22px;
+  font-weight: 700; margin-bottom: 8px;
+}
+.meal-upload-sub { font-size: 14px; color: var(--text-muted); }
+.meal-scan-btn {
+  margin-top: 24px;
+  background: linear-gradient(135deg, var(--gold), #E8930A);
+  color: var(--dark); border: none; padding: 14px 32px;
+  border-radius: 8px; font-family: var(--font-display);
+  font-size: 14px; font-weight: 800; cursor: none;
+  letter-spacing: 0.3px; transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 8px 24px rgba(245,166,35,0.3);
+}
+.meal-scan-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(245,166,35,0.5); }
+.meal-results {
+  background: var(--dark-3); border: 1px solid var(--glass-border);
+  border-radius: 20px; padding: 32px; display: flex;
+  flex-direction: column; gap: 20px;
+}
+.meal-result-header {
+  font-family: var(--font-display); font-size: 18px;
+  font-weight: 700; padding-bottom: 16px;
+  border-bottom: 1px solid var(--glass-border);
+}
+.ingredient-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.ingredient-name { font-size: 14px; display: flex; align-items: center; gap: 10px; }
+.ingredient-emoji { font-size: 20px; }
+.iron-bar-wrap { flex: 1; margin: 0 16px; }
+.iron-bar-bg {
+  height: 4px; background: var(--dark-4);
+  border-radius: 100px; overflow: hidden;
+}
+.iron-bar-fill {
+  height: 100%; border-radius: 100px;
+  background: linear-gradient(90deg, var(--red), var(--gold));
+  transition: width 1.2s ease;
+}
+.iron-mg { font-family: var(--font-mono); font-size: 12px; color: var(--teal); white-space: nowrap; }
+.ai-suggestion {
+  background: rgba(14,207,192,0.06); border: 1px solid rgba(14,207,192,0.15);
+  border-radius: 12px; padding: 16px;
+}
+.ai-suggestion-label {
+  font-family: var(--font-mono); font-size: 10px;
+  color: var(--teal); letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 8px; display: block;
+}
+.ai-suggestion-text { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+
+/* BLOCKCHAIN / HEMOCREDITS SECTION */
+.credits-section {
+  padding: 120px 48px;
+  background: var(--dark);
+  position: relative; overflow: hidden;
+}
+.credits-section::before {
+  content: '';
+  position: absolute; top: -200px; right: -200px;
+  width: 600px; height: 600px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(232,25,60,0.08), transparent 70%);
+  pointer-events: none;
+}
+.credits-layout {
+  display: grid; grid-template-columns: 0.8fr 1.2fr;
+  gap: 80px; align-items: center; margin-top: 64px;
+}
+.credit-wallet {
+  background: linear-gradient(135deg, var(--dark-3), var(--dark-4));
+  border: 1px solid var(--glass-border); border-radius: 24px;
+  padding: 40px; position: relative; overflow: hidden;
+}
+.credit-wallet::before {
+  content: '';
+  position: absolute; top: -60px; right: -60px;
+  width: 180px; height: 180px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(232,25,60,0.12), transparent 70%);
+}
+.wallet-label {
+  font-family: var(--font-mono); font-size: 10px;
+  color: var(--text-muted); letter-spacing: 2px;
+  text-transform: uppercase; margin-bottom: 8px;
+}
+.wallet-balance {
+  font-family: var(--font-display); font-size: 64px;
+  font-weight: 800; color: var(--gold); letter-spacing: -3px; line-height: 1;
+}
+.wallet-unit {
+  font-family: var(--font-mono); font-size: 18px;
+  color: var(--text-muted); margin-left: 8px;
+  letter-spacing: 1px;
+}
+.wallet-address {
+  font-family: var(--font-mono); font-size: 11px;
+  color: var(--text-muted); margin-top: 12px;
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: 6px; padding: 8px 12px; letter-spacing: 0.5px;
+}
+.wallet-divider {
+  height: 1px; background: var(--glass-border); margin: 28px 0;
+}
+.wallet-actions { display: flex; gap: 12px; }
+.wallet-action-btn {
+  flex: 1; padding: 12px;
+  border-radius: 10px; border: 1px solid var(--glass-border);
+  background: var(--glass); color: var(--text);
+  font-family: var(--font-body); font-size: 13px; font-weight: 600;
+  cursor: none; transition: all 0.2s; text-align: center;
+}
+.wallet-action-btn:hover { background: rgba(245,166,35,0.1); border-color: rgba(245,166,35,0.3); }
+.wallet-action-btn.donate {
+  background: rgba(232,25,60,0.12); border-color: rgba(232,25,60,0.3);
+}
+.wallet-action-btn.donate:hover { background: rgba(232,25,60,0.25); }
+
+.token-list { display: flex; flex-direction: column; gap: 16px; }
+.token-card {
+  background: var(--dark-3); border: 1px solid var(--glass-border);
+  border-radius: 16px; padding: 24px; display: flex;
+  align-items: center; gap: 20px;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.token-card:hover { border-color: rgba(245,166,35,0.25); transform: translateX(4px); }
+.token-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--red-deep), var(--red));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.token-info { flex: 1; }
+.token-id {
+  font-family: var(--font-mono); font-size: 11px;
+  color: var(--text-muted); letter-spacing: 1px;
+}
+.token-name {
+  font-family: var(--font-display); font-size: 16px;
+  font-weight: 700; letter-spacing: -0.3px; margin: 2px 0;
+}
+.token-meta { font-size: 12px; color: var(--text-muted); }
+.token-value {
+  text-align: right;
+}
+.token-credits {
+  font-family: var(--font-display); font-size: 22px;
+  font-weight: 800; color: var(--gold); letter-spacing: -1px;
+}
+.token-expiry {
+  font-family: var(--font-mono); font-size: 10px;
+  color: var(--text-muted); letter-spacing: 0.5px;
+}
+.token-badge {
+  display: inline-block; padding: 3px 10px;
+  border-radius: 100px; font-family: var(--font-mono);
+  font-size: 9px; letter-spacing: 1px; text-transform: uppercase;
+  margin-top: 6px;
+}
+.badge-active { background: rgba(14,207,192,0.12); color: var(--teal); border: 1px solid rgba(14,207,192,0.25); }
+.badge-pending { background: rgba(245,166,35,0.12); color: var(--gold); border: 1px solid rgba(245,166,35,0.25); }
+
+/* JOURNEY SECTION */
+.journey-section {
+  padding: 120px 48px;
+  background: var(--dark-2);
+}
+.journey-steps {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 2px; margin-top: 64px;
+  background: var(--glass-border); border-radius: 20px; overflow: hidden;
+}
+.journey-step {
+  background: var(--dark-2); padding: 48px 40px;
+  position: relative;
+  transition: background 0.3s;
+}
+.journey-step:hover { background: var(--dark-3); }
+.step-num {
+  font-family: var(--font-display); font-size: 80px;
+  font-weight: 800; letter-spacing: -4px; line-height: 1;
+  color: rgba(255,255,255,0.04); position: absolute;
+  top: 20px; right: 24px;
+}
+.step-icon { font-size: 36px; margin-bottom: 20px; display: block; }
+.step-title {
+  font-family: var(--font-display); font-size: 22px;
+  font-weight: 700; letter-spacing: -0.5px; margin-bottom: 12px;
+}
+.step-desc { font-size: 14px; color: var(--text-muted); line-height: 1.7; }
+.step-detail {
+  margin-top: 20px; padding-top: 20px;
+  border-top: 1px solid var(--glass-border);
+}
+.step-detail-item {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--text-muted); padding: 4px 0;
+}
+.check { color: var(--teal); font-size: 14px; }
+
+/* EMERGENCY DRONE / HYPERLOCAL */
+.drone-section {
+  padding: 120px 48px;
+  background: var(--dark);
+  position: relative; overflow: hidden;
+}
+.drone-map {
+  margin-top: 64px;
+  background: var(--dark-3); border: 1px solid var(--glass-border);
+  border-radius: 24px; overflow: hidden;
+  position: relative; height: 400px;
+}
+.drone-map-bg {
+  width: 100%; height: 100%;
+  background:
+    radial-gradient(circle at 30% 40%, rgba(232,25,60,0.06) 0%, transparent 50%),
+    radial-gradient(circle at 70% 60%, rgba(14,207,192,0.05) 0%, transparent 50%);
+  background-image:
+    linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size: 40px 40px;
+  position: relative;
+}
+.drone-node {
+  position: absolute; transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.drone-dot {
+  width: 14px; height: 14px; border-radius: 50%;
+  position: relative;
+}
+.drone-dot::after {
+  content: ''; position: absolute; inset: -4px;
+  border-radius: 50%; border: 1px solid currentColor;
+  animation: sonar 2s ease-in-out infinite;
+  opacity: 0;
+}
+@keyframes sonar {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+.drone-dot-red { background: var(--red-glow); color: var(--red-glow); }
+.drone-dot-teal { background: var(--teal); color: var(--teal); }
+.drone-dot-gold { background: var(--gold); color: var(--gold); }
+.drone-node-label {
+  font-family: var(--font-mono); font-size: 10px;
+  background: var(--dark); border: 1px solid var(--glass-border);
+  padding: 4px 8px; border-radius: 4px;
+  color: var(--text-muted); white-space: nowrap; letter-spacing: 0.5px;
+}
+.drone-icon-float {
+  position: absolute; font-size: 28px;
+  animation: float-drone 3s ease-in-out infinite;
+}
+@keyframes float-drone {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+  50% { transform: translate(-50%, -50%) translateY(-10px); }
+}
+
+/* FAMILY CIRCLE */
+.family-section {
+  padding: 120px 48px;
+  background: var(--dark-2);
+}
+.family-layout {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 80px; align-items: center; margin-top: 64px;
+}
+.family-circle-vis {
+  position: relative; width: 360px; height: 360px;
+  margin: 0 auto;
+}
+.family-core {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100px; height: 100px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--red-deep), var(--red));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; box-shadow: 0 0 60px rgba(232,25,60,0.3);
+  z-index: 2;
+}
+.family-orbit {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px dashed rgba(255,255,255,0.08);
+  border-radius: 50%;
+  animation: spin-orbit 20s linear infinite;
+}
+.family-orbit-1 { width: 200px; height: 200px; }
+.family-orbit-2 { width: 320px; height: 320px; animation-duration: 30s; animation-direction: reverse; }
+@keyframes spin-orbit { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+.family-member {
+  position: absolute; top: 50%; left: 50%;
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--dark-3); border: 2px solid var(--glass-border);
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
+  transform-origin: 0 0;
+  transition: border-color 0.3s;
+}
+.family-member:hover { border-color: rgba(245,166,35,0.5); }
+.fm-1 { transform: translate(calc(-50% + 100px), -50%); animation: counter-spin 20s linear infinite; }
+.fm-2 { transform: translate(calc(-50% - 100px), -50%); animation: counter-spin 20s linear infinite; }
+.fm-3 { transform: translate(-50%, calc(-50% + 100px)); animation: counter-spin 20s linear infinite; }
+.fm-4 { transform: translate(-50%, calc(-50% - 100px)); animation: counter-spin 20s linear infinite; }
+@keyframes counter-spin { from { rotate: 0deg; } to { rotate: -360deg; } }
+
+.family-info { }
+.family-transfer-card {
+  background: var(--dark-3); border: 1px solid var(--glass-border);
+  border-radius: 16px; padding: 28px; margin-bottom: 20px;
+  transition: border-color 0.3s;
+}
+.family-transfer-card:hover { border-color: rgba(245,166,35,0.25); }
+.transfer-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.transfer-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; }
+.transfer-amount {
+  font-family: var(--font-display); font-size: 20px;
+  font-weight: 800; color: var(--gold);
+}
+.transfer-bar {
+  height: 6px; background: var(--dark-4);
+  border-radius: 100px; overflow: hidden;
+}
+.transfer-fill {
+  height: 100%; border-radius: 100px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  transition: width 1.5s ease;
+}
+.transfer-meta { display: flex; justify-content: space-between; margin-top: 8px; }
+.transfer-meta span { font-size: 12px; color: var(--text-muted); font-family: var(--font-mono); }
+
+/* CTA SECTION */
+.cta-section {
+  padding: 120px 48px; text-align: center;
+  background: var(--dark);
+  position: relative; overflow: hidden;
+}
+.cta-section::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 100%, rgba(232,25,60,0.1), transparent 60%);
+}
+.cta-section .section-title { font-size: clamp(40px, 6vw, 80px); }
+.cta-actions { display: flex; gap: 16px; justify-content: center; margin-top: 40px; }
+
+/* FOOTER */
+footer {
+  background: var(--dark-2); border-top: 1px solid var(--glass-border);
+  padding: 48px; z-index: 2; position: relative;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.footer-logo {
+  font-family: var(--font-display); font-size: 20px;
+  font-weight: 800; color: var(--red-glow); letter-spacing: -0.5px;
+}
+.footer-logo span { color: var(--gold); }
+.footer-copy { font-size: 13px; color: var(--text-muted); }
+.footer-links { display: flex; gap: 24px; }
+.footer-links a {
+  font-size: 13px; color: var(--text-muted); text-decoration: none;
+  transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--text); }
+
+/* SCROLL ANIMATION */
+.reveal {
+  opacity: 0; transform: translateY(32px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+
+/* LIVE DASHBOARD */
+.dashboard-section {
+  padding: 120px 48px;
+  background: var(--dark);
+}
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px; margin-top: 48px;
+}
+.dash-card {
+  background: var(--dark-3); border: 1px solid var(--glass-border);
+  border-radius: 16px; padding: 28px;
+  position: relative; overflow: hidden;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.dash-card:hover { border-color: rgba(232,25,60,0.25); transform: translateY(-4px); }
+.dash-card::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+  height: 2px; background: linear-gradient(90deg, var(--red), transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+.dash-card:hover::after { opacity: 1; }
+.dash-card-label {
+  font-family: var(--font-mono); font-size: 10px;
+  color: var(--text-muted); letter-spacing: 2px;
+  text-transform: uppercase; margin-bottom: 12px; display: block;
+}
+.dash-card-val {
+  font-family: var(--font-display); font-size: 40px;
+  font-weight: 800; letter-spacing: -2px; line-height: 1; color: var(--text);
+}
+.dash-card-change {
+  font-size: 12px; margin-top: 8px;
+  font-family: var(--font-mono);
+}
+.change-up { color: var(--teal); }
+.change-down { color: var(--red-glow); }
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+  .modules-grid, .journey-steps { grid-template-columns: 1fr; }
+  .hero-stats { position: static; transform: none; flex-direction: row; flex-wrap: wrap; margin-top: 48px; }
+  .hero { flex-direction: column; }
+  .avatar-section, .meal-interface, .credits-layout, .family-layout {
+    grid-template-columns: 1fr;
+  }
+  .dashboard-grid { grid-template-columns: 1fr 1fr; }
+  nav { padding: 16px 24px; }
+  .nav-links { display: none; }
+  .hero, .modules-section, .avatar-section, .meal-section, .credits-section,
+  .journey-section, .drone-section, .family-section, .cta-section, .dashboard-section {
+    padding: 80px 24px;
+  }
+  footer { flex-direction: column; gap: 24px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Hemo<span>Chain</span></div>
+  <ul class="nav-links">
+    <li><a href="#modules">Modules</a></li>
+    <li><a href="#avatar">Iron Avatar</a></li>
+    <li><a href="#meal">AI Coach</a></li>
+    <li><a href="#credits">HemoCredits</a></li>
+    <li><a href="#journey">Journey</a></li>
+  </ul>
+  <button class="nav-cta">Donate & Earn</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <div class="badge-dot"></div>
+      AI-Powered Blood Network · Live
+    </div>
+    <h1>
+      Give Blood.<br>
+      Earn <span class="accent">Protection.</span><br>
+      <span class="accent-gold">Forever.</span>
+    </h1>
+    <p class="hero-sub">
+      Reframe donation as family insurance. Every drop you give today earns blockchain-secured HemoCredits — guaranteeing priority access for you and your kin tomorrow.
+    </p>
+    <div class="hero-actions">
+      <button class="btn-primary">Start Donating →</button>
+      <button class="btn-secondary">How It Works</button>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-card">
+      <div class="stat-value" data-count="2847">0</div>
+      <div class="stat-label">Active Donors</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" data-count="14293">0</div>
+      <div class="stat-label">HemoCredits Minted</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" data-count="381">0</div>
+      <div class="stat-label">Lives Saved</div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner" id="ticker">
+    <span class="ticker-item">🩸 O+ Blood Available — AIIMS Jaipur <span class="ticker-sep">///</span></span>
+    <span class="ticker-item">⚡ Drone Dispatch in 8 min — Malviya Nagar <span class="ticker-sep">///</span></span>
+    <span class="ticker-item">✅ Rahul M. earned 120 HemoCredits <span class="ticker-sep">///</span></span>
+    <span class="ticker-item">🤖 AI detected low iron — 14 users notified <span class="ticker-sep">///</span></span>
+    <span class="ticker-item">🧬 Smart contract minted Token #HC-2947 <span class="ticker-sep">///</span></span>
+    <span class="ticker-item">🚁 Emergency delivery — AB- dispatched <span class="ticker-sep">///</span></span>
+    <span class="ticker-item">🩸 O+ Blood Available — AIIMS Jaipur <span class="ticker-sep">///</span></span>
+    <span class="ticker-item">⚡ Drone Dispatch in 8 min — Malviya Nagar <span class="ticker-sep">///</span></span>
+    <span class="ticker-item">✅ Rahul M. earned 120 HemoCredits <span class="ticker-sep">///</span></span>
+    <span class="ticker-item">🤖 AI detected low iron — 14 users notified <span class="ticker-sep">///</span></span>
+    <span class="ticker-item">🧬 Smart contract minted Token #HC-2947 <span class="ticker-sep">///</span></span>
+    <span class="ticker-item">🚁 Emergency delivery — AB- dispatched <span class="ticker-sep">///</span></span>
+  </div>
+</div>
+
+<!-- LIVE DASHBOARD -->
+<section class="dashboard-section reveal" id="dashboard">
+  <span class="section-tag">Live Network</span>
+  <h2 class="section-title">Real-Time Blood Grid</h2>
+  <div class="dashboard-grid">
+    <div class="dash-card">
+      <span class="dash-card-label">Donations Today</span>
+      <div class="dash-card-val" style="color: var(--red-glow);" data-count="47">0</div>
+      <div class="dash-card-change change-up">↑ 12% vs yesterday</div>
+    </div>
+    <div class="dash-card">
+      <span class="dash-card-label">Credits Circulating</span>
+      <div class="dash-card-val" style="color: var(--gold);" data-count="8941">0</div>
+      <div class="dash-card-change change-up">↑ 3.4% this week</div>
+    </div>
+    <div class="dash-card">
+      <span class="dash-card-label">Avg Delivery Time</span>
+      <div class="dash-card-val" style="color: var(--teal);">6<span style="font-size:20px;color:var(--text-muted)">min</span></div>
+      <div class="dash-card-change change-up">↓ 2min vs last month</div>
+    </div>
+    <div class="dash-card">
+      <span class="dash-card-label">Drones Active</span>
+      <div class="dash-card-val" data-count="12">0</div>
+      <div class="dash-card-change change-down">3 on standby</div>
+    </div>
+  </div>
+</section>
+
+<!-- THREE MODULES -->
+<section class="modules-section reveal" id="modules">
+  <div class="modules-header">
+    <span class="section-tag">Architecture</span>
+    <h2 class="section-title">Three-Module<br>Ecosystem</h2>
+    <p class="section-sub">Built on secure blockchain infrastructure, ML-driven health analysis, and real-time logistics coordination.</p>
+  </div>
+  <div class="modules-grid">
+    <!-- BIO LEDGER -->
+    <div class="module-card">
+      <div class="module-icon icon-gold">🔐</div>
+      <span class="module-num">Module 01</span>
+      <h3 class="module-name" style="color: var(--gold)">BIO Ledger</h3>
+      <p class="module-desc">Immutable blockchain infrastructure that mints, stores, and transfers HemoCredits through smart contracts after every verified donation.</p>
+      <ul class="module-features">
+        <li><span class="feat-dot dot-gold"></span>Smart contract auto-triggers on verified donation</li>
+        <li><span class="feat-dot dot-gold"></span>Token stores blood type, donation date, expiry</li>
+        <li><span class="feat-dot dot-gold"></span>Regulator nodes enforce rules privately</li>
+        <li><span class="feat-dot dot-gold"></span>Zero-knowledge health data protection</li>
+        <li><span class="feat-dot dot-gold"></span>Family circle credit transfers</li>
+      </ul>
+    </div>
+    <!-- IRON AVATAR -->
+    <div class="module-card">
+      <div class="module-icon icon-red">🧬</div>
+      <span class="module-num">Module 02</span>
+      <h3 class="module-name" style="color: var(--red-glow)">Iron Avatar</h3>
+      <p class="module-desc">A gamified health mirror — your personal character that visually reflects your iron levels in real time, from radiant vitality to exhausted fatigue.</p>
+      <ul class="module-features">
+        <li><span class="feat-dot dot-red"></span>Weekly fingernail photo analysis via CV</li>
+        <li><span class="feat-dot dot-red"></span>Avatar appears energised or tired by iron level</li>
+        <li><span class="feat-dot dot-red"></span>Unlockable avatar cosmetics for high levels</li>
+        <li><span class="feat-dot dot-red"></span>Streak rewards and milestone badges</li>
+        <li><span class="feat-dot dot-red"></span>Push alerts before donation eligibility drops</li>
+      </ul>
+    </div>
+    <!-- HYPERLOCAL GRID -->
+    <div class="module-card">
+      <div class="module-icon icon-teal">🚁</div>
+      <span class="module-num">Module 03</span>
+      <h3 class="module-name" style="color: var(--teal)">Hyperlocal Grid</h3>
+      <p class="module-desc">AI-dispatched courier and drone network that routes blood to hospitals and patients within minutes of an emergency request.</p>
+      <ul class="module-features">
+        <li><span class="feat-dot dot-teal"></span>ML demand forecasting by neighbourhood</li>
+        <li><span class="feat-dot dot-teal"></span>Drone + motorbike hybrid delivery fleet</li>
+        <li><span class="feat-dot dot-teal"></span>Real-time rerouting around traffic / weather</li>
+        <li><span class="feat-dot dot-teal"></span>Cold-chain temperature monitoring in-transit</li>
+        <li><span class="feat-dot dot-teal"></span>Average 6-minute urban delivery window</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- IRON AVATAR INTERACTIVE -->
+<section class="avatar-section reveal" id="avatar">
+  <div class="avatar-stage">
+    <h3 style="font-family: var(--font-mono); font-size:11px; color: var(--text-muted); letter-spacing:2px; text-transform:uppercase; margin-bottom:8px;">Iron Avatar · Health Mirror</h3>
+
+    <!-- SVG Avatar -->
+    <div class="avatar-container">
+      <svg class="avatar-svg" viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg" id="avatarSvg">
+        <defs>
+          <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FF2D55" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#FF2D55" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="blur-glow">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <!-- Glow circle behind avatar -->
+        <circle id="avatarGlowCircle" cx="120" cy="140" r="90" fill="url(#glow)" opacity="1"/>
+
+        <!-- Body -->
+        <ellipse id="avatarBody" cx="120" cy="200" rx="55" ry="70" fill="#1A1A26" stroke="#E8193C" stroke-width="2"/>
+
+        <!-- Heart pulse on chest -->
+        <g id="heartPulse">
+          <path d="M120,200 Q113,193 108,188 Q101,181 108,174 Q115,167 120,174 Q125,167 132,174 Q139,181 132,188 Q127,193 120,200Z" fill="#E8193C" opacity="0.8"/>
+        </g>
+
+        <!-- Neck -->
+        <rect id="avatarNeck" x="110" y="120" width="20" height="25" rx="8" fill="#1A1A26" stroke="#E8193C" stroke-width="1.5"/>
+
+        <!-- Head -->
+        <circle id="avatarHead" cx="120" cy="105" r="45" fill="#1A1A26" stroke="#E8193C" stroke-width="2"/>
+
+        <!-- Eyes -->
+        <g id="avatarEyes">
+          <ellipse id="eyeL" cx="107" cy="100" rx="8" ry="9" fill="#E8193C"/>
+          <ellipse id="eyeR" cx="133" cy="100" rx="8" ry="9" fill="#E8193C"/>
+          <circle id="pupilL" cx="107" cy="101" r="4" fill="#0A0A0F"/>
+          <circle id="pupilR" cx="133" cy="101" r="4" fill="#0A0A0F"/>
+          <circle cx="109" cy="99" r="1.5" fill="white" opacity="0.8"/>
+          <circle cx="135" cy="99" r="1.5" fill="white" opacity="0.8"/>
+        </g>
+
+        <!-- Brows -->
+        <g id="avatarBrows">
+          <path id="browL" d="M100,88 Q107,84 114,88" stroke="#E8193C" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path id="browR" d="M126,88 Q133,84 140,88" stroke="#E8193C" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <!-- Mouth -->
+        <path id="avatarMouth" d="M110,118 Q120,126 130,118" stroke="#E8193C" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+        <!-- Cheeks -->
+        <ellipse id="cheekL" cx="96" cy="112" rx="10" ry="6" fill="#E8193C" opacity="0.15"/>
+        <ellipse id="cheekR" cx="144" cy="112" rx="10" ry="6" fill="#E8193C" opacity="0.15"/>
+
+        <!-- Arms -->
+        <path id="armL" d="M65,170 Q45,180 42,210" stroke="#1A1A26" stroke-width="20" fill="none" stroke-linecap="round"/>
+        <path id="armL-outline" d="M65,170 Q45,180 42,210" stroke="#E8193C" stroke-width="20" fill="none" stroke-linecap="round" opacity="0.3"/>
+        <path id="armR" d="M175,170 Q195,180 198,210" stroke="#1A1A26" stroke-width="20" fill="none" stroke-linecap="round"/>
+        <path id="armR-outline" d="M175,170 Q195,180 198,210" stroke="#E8193C" stroke-width="20" fill="none" stroke-linecap="round" opacity="0.3"/>
+
+        <!-- Legs -->
+        <path d="M100,265 Q95,285 92,295" stroke="#1A1A26" stroke-width="18" fill="none" stroke-linecap="round"/>
+        <path d="M100,265 Q95,285 92,295" stroke="#E8193C" stroke-width="18" fill="none" stroke-linecap="round" opacity="0.3"/>
+        <path d="M140,265 Q145,285 148,295" stroke="#1A1A26" stroke-width="18" fill="none" stroke-linecap="round"/>
+        <path d="M140,265 Q145,285 148,295" stroke="#E8193C" stroke-width="18" fill="none" stroke-linecap="round" opacity="0.3"/>
+
+        <!-- Iron level indicator ring -->
+        <circle id="ironRing" cx="120" cy="105" r="50" fill="none" stroke="#E8193C" stroke-width="3" stroke-dasharray="314" stroke-dashoffset="80" stroke-linecap="round" transform="rotate(-90 120 105)" opacity="0.6" filter="url(#blur-glow)"/>
+
+        <!-- Iron level text -->
+        <text x="120" y="40" text-anchor="middle" font-family="Space Mono, monospace" font-size="10" fill="#E8193C" opacity="0.7" letter-spacing="1">IRON</text>
+        <text id="ironLevelText" x="120" y="28" text-anchor="middle" font-family="Syne, sans-serif" font-size="14" font-weight="800" fill="#E8193C">74%</text>
+
+        <!-- Particles -->
+        <g id="particles" opacity="1">
+          <circle cx="80" cy="60" r="2" fill="#E8193C" opacity="0.5">
+            <animate attributeName="cy" values="60;40;60" dur="3s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.5;0;0.5" dur="3s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="160" cy="80" r="1.5" fill="#FFD166" opacity="0.4">
+            <animate attributeName="cy" values="80;55;80" dur="4s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.4;0;0.4" dur="4s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="50" cy="140" r="2" fill="#0ECFC0" opacity="0.3">
+            <animate attributeName="cx" values="50;35;50" dur="5s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.3;0;0.3" dur="5s" repeatCount="indefinite"/>
+          </circle>
+        </g>
+      </svg>
+    </div>
+
+    <div style="width:100%; max-width:240px;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+        <span class="avatar-label">Iron Level</span>
+        <span class="avatar-label" id="ironPercent">74%</span>
+      </div>
+      <div class="avatar-status-bar">
+        <div class="avatar-status-fill" id="ironFill" style="width:74%;"></div>
+      </div>
+    </div>
+
+    <div class="iron-controls">
+      <button class="iron-btn active" onclick="setIronLevel(85, 'optimal')">🌟 Optimal</button>
+      <button class="iron-btn" onclick="setIronLevel(55, 'low')">😐 Low</button>
+      <button class="iron-btn" onclick="setIronLevel(25, 'critical')">😴 Critical</button>
+      <button class="iron-btn" onclick="setIronLevel(100, 'peak')">💪 Peak</button>
+    </div>
+
+    <div id="avatarMoodLabel" style="font-family: var(--font-mono); font-size:11px; color: var(--gold); letter-spacing:1.5px; margin-top:4px;">STATUS: HEALTHY</div>
+  </div>
+
+  <div class="avatar-info">
+    <span class="section-tag">Iron Avatar</span>
+    <h2 class="section-title">Your Health,<br>Gamified.</h2>
+    <p class="section-sub">Your avatar visually mirrors your iron health. High iron? Your character glows, stands tall, looks energised. Low iron? They droop, pale, and signal it's time to eat right or defer donation.</p>
+
+    <div class="avatar-stats-grid">
+      <div class="mini-stat">
+        <div class="mini-stat-val">12.4</div>
+        <div class="mini-stat-label">Hb (g/dL) — Normal</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-val">74%</div>
+        <div class="mini-stat-label">Iron Saturation</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-val" style="color: var(--gold);">🔥 14</div>
+        <div class="mini-stat-label">Day Check-in Streak</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-val" style="color: var(--red-glow);">3</div>
+        <div class="mini-stat-label">Badges Earned</div>
+      </div>
+    </div>
+
+    <div style="margin-top:24px; background: rgba(14,207,192,0.06); border: 1px solid rgba(14,207,192,0.15); border-radius:12px; padding:20px;">
+      <span style="font-family: var(--font-mono); font-size:10px; color: var(--teal); letter-spacing:2px; text-transform:uppercase; display:block; margin-bottom:8px;">AI Insight</span>
+      <p style="font-size:14px; color: var(--text-muted); line-height:1.6;">Your iron is within healthy range. You're eligible to donate in <strong style="color:var(--text)">12 days</strong>. Eat spinach + lemon today to keep levels high.</p>
+    </div>
+  </div>
+</section>
+
+<!-- AI MEAL COACH -->
+<section class="meal-section reveal" id="meal">
+  <span class="section-tag">AI Nutrition Intelligence</span>
+  <h2 class="section-title">Snap. Analyse.<br>Boost Iron.</h2>
+  <p class="section-sub">Photograph your meal and our computer vision model instantly identifies ingredients, calculates iron content, and suggests smart additions to keep you donation-ready.</p>
+
+  <div class="meal-interface">
+    <div>
+      <div class="meal-upload-zone" id="mealZone" onclick="runMealAnalysis()">
+        <span class="meal-upload-icon" id="mealIcon">📸</span>
+        <div class="meal-upload-title" id="mealTitle">Snap Your Meal</div>
+        <div class="meal-upload-sub" id="mealSub">Our CV model identifies ingredients and calculates iron content in seconds</div>
+        <button class="meal-scan-btn">🔬 Analyse Meal</button>
+
+        <div id="mealAnalysing" style="display:none; margin-top:20px;">
+          <div style="font-family: var(--font-mono); font-size:11px; color: var(--gold); letter-spacing:2px; animation: pulse-dot 1s ease-in-out infinite;">⚙ ANALYSING...</div>
+        </div>
+      </div>
+
+      <!-- Sample meals buttons -->
+      <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+        <button class="iron-btn" onclick="loadSampleMeal('daal')">🍲 Dal Chawal</button>
+        <button class="iron-btn" onclick="loadSampleMeal('salad')">🥗 Iron Salad</button>
+        <button class="iron-btn" onclick="loadSampleMeal('poha')">🍽 Poha Breakfast</button>
+      </div>
+    </div>
+
+    <div class="meal-results" id="mealResults">
+      <div class="meal-result-header" id="mealResultTitle">🍲 Dal Chawal — Iron Analysis</div>
+
+      <div id="ingredientList">
+        <div class="ingredient-row">
+          <div class="ingredient-name"><span class="ingredient-emoji">🫘</span> Masoor Dal</div>
+          <div class="iron-bar-wrap"><div class="iron-bar-bg"><div class="iron-bar-fill" style="width:80%"></div></div></div>
+          <div class="iron-mg">3.3 mg</div>
+        </div>
+        <div class="ingredient-row">
+          <div class="ingredient-name"><span class="ingredient-emoji">🍚</span> Rice</div>
+          <div class="iron-bar-wrap"><div class="iron-bar-bg"><div class="iron-bar-fill" style="width:20%"></div></div></div>
+          <div class="iron-mg">0.8 mg</div>
+        </div>
+        <div class="ingredient-row">
+          <div class="ingredient-name"><span class="ingredient-emoji">🧅</span> Onion</div>
+          <div class="iron-bar-wrap"><div class="iron-bar-bg"><div class="iron-bar-fill" style="width:12%"></div></div></div>
+          <div class="iron-mg">0.2 mg</div>
+        </div>
+        <div class="ingredient-row">
+          <div class="ingredient-name"><span class="ingredient-emoji">🍅</span> Tomato</div>
+          <div class="iron-bar-wrap"><div class="iron-bar-bg"><div class="iron-bar-fill" style="width:15%"></div></div></div>
+          <div class="iron-mg">0.3 mg</div>
+        </div>
+        <div class="ingredient-row" style="border-bottom:none;">
+          <div class="ingredient-name"><span class="ingredient-emoji">🫒</span> Total Iron</div>
+          <div class="iron-bar-wrap"><div class="iron-bar-bg"><div class="iron-bar-fill" style="width:60%; background: linear-gradient(90deg, var(--teal), var(--gold))"></div></div></div>
+          <div class="iron-mg" style="color: var(--gold); font-weight:700;">4.6 mg</div>
+        </div>
+      </div>
+
+      <div class="ai-suggestion">
+        <span class="ai-suggestion-label">🤖 AI Coach Suggests</span>
+        <p class="ai-suggestion-text" id="aiSuggestionText">Good base! Add a squeeze of <strong style="color:var(--text)">lemon juice</strong> to triple iron absorption. Pair with a small serving of <strong style="color:var(--text)">spinach sabzi</strong> (+3.6mg) to hit 55% of your daily target in one meal.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HEMOCREDITS / BLOCKCHAIN -->
+<section class="credits-section reveal" id="credits">
+  <span class="section-tag">BIO Ledger</span>
+  <h2 class="section-title">Your HemoCredit<br>Wallet</h2>
+  <p class="section-sub">Every verified donation mints a blockchain token. Secure, private, transferable to family — redeemable in emergencies.</p>
+
+  <div class="credits-layout">
+    <div>
+      <div class="credit-wallet">
+        <div class="wallet-label">Total Balance</div>
+        <div>
+          <span class="wallet-balance">340</span>
+          <span class="wallet-unit">HC</span>
+        </div>
+        <div class="wallet-address">0x4F2a...B91c · Jaipur Node</div>
+        <div class="wallet-divider"></div>
+        <div class="wallet-actions">
+          <button class="wallet-action-btn donate" onclick="mintCredit()">🩸 Donate & Mint</button>
+          <button class="wallet-action-btn" onclick="transferCredits()">↗ Transfer to Family</button>
+        </div>
+
+        <div id="mintNotif" style="display:none; margin-top:16px; background:rgba(14,207,192,0.1); border:1px solid rgba(14,207,192,0.25); border-radius:8px; padding:12px; font-size:13px; color:var(--teal); font-family:var(--font-mono);">
+          ✅ Token HC-2948 minted! +120 HemoCredits added.
+        </div>
+      </div>
+
+      <!-- Minting process -->
+      <div style="margin-top:28px; display:flex; flex-direction:column; gap:10px;">
+        <div style="font-family:var(--font-mono); font-size:10px; color:var(--text-muted); letter-spacing:2px; text-transform:uppercase; margin-bottom:4px;">Minting Process</div>
+        <div style="display:flex; align-items:center; gap:12px; padding:14px; background:var(--dark-3); border:1px solid var(--glass-border); border-radius:10px;">
+          <span style="font-size:20px;">🩸</span>
+          <div>
+            <div style="font-size:13px; font-weight:600;">Verified Donation</div>
+            <div style="font-size:11px; color:var(--text-muted);">Hospital confirms, triggers smart contract</div>
+          </div>
+          <span style="margin-left:auto; color:var(--teal); font-size:18px;">→</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; padding:14px; background:var(--dark-3); border:1px solid var(--glass-border); border-radius:10px;">
+          <span style="font-size:20px;">🧬</span>
+          <div>
+            <div style="font-size:13px; font-weight:600;">Token Minted</div>
+            <div style="font-size:11px; color:var(--text-muted);">Blood type, date, expiry encoded in NFT</div>
+          </div>
+          <span style="margin-left:auto; color:var(--teal); font-size:18px;">→</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; padding:14px; background:var(--dark-3); border:1px solid var(--glass-border); border-radius:10px;">
+          <span style="font-size:20px;">🔐</span>
+          <div>
+            <div style="font-size:13px; font-weight:600;">Regulator Validation</div>
+            <div style="font-size:11px; color:var(--text-muted);">Private health data stays secure</div>
+          </div>
+          <span style="margin-left:auto; color:var(--gold); font-size:18px;">✓</span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div style="font-family:var(--font-mono); font-size:10px; color:var(--text-muted); letter-spacing:2px; text-transform:uppercase; margin-bottom:20px;">Recent Tokens</div>
+      <div class="token-list" id="tokenList">
+        <div class="token-card">
+          <div class="token-icon">🩸</div>
+          <div class="token-info">
+            <div class="token-id">#HC-2947</div>
+            <div class="token-name">O+ Donation</div>
+            <div class="token-meta">Jaipur Blood Bank · 11 May 2026</div>
+            <span class="token-badge badge-active">Active</span>
+          </div>
+          <div class="token-value">
+            <div class="token-credits">120 HC</div>
+            <div class="token-expiry">Exp: May 2028</div>
+          </div>
+        </div>
+        <div class="token-card">
+          <div class="token-icon">🩸</div>
+          <div class="token-info">
+            <div class="token-id">#HC-2831</div>
+            <div class="token-name">O+ Donation</div>
+            <div class="token-meta">SMS Hospital · 12 Feb 2026</div>
+            <span class="token-badge badge-active">Active</span>
+          </div>
+          <div class="token-value">
+            <div class="token-credits">120 HC</div>
+            <div class="token-expiry">Exp: Feb 2028</div>
+          </div>
+        </div>
+        <div class="token-card">
+          <div class="token-icon">🩸</div>
+          <div class="token-info">
+            <div class="token-id">#HC-2710</div>
+            <div class="token-name">O+ Donation</div>
+            <div class="token-meta">AIIMS Jaipur · 03 Oct 2025</div>
+            <span class="token-badge badge-active">Active</span>
+          </div>
+          <div class="token-value">
+            <div class="token-credits">100 HC</div>
+            <div class="token-expiry">Exp: Oct 2027</div>
+          </div>
+        </div>
+        <div class="token-card" style="opacity:0.6;">
+          <div class="token-icon" style="opacity:0.5;">🩸</div>
+          <div class="token-info">
+            <div class="token-id">#HC-2601</div>
+            <div class="token-name">O+ Donation</div>
+            <div class="token-meta">Fortis · 19 Jun 2025</div>
+            <span class="token-badge badge-pending">Redeemed</span>
+          </div>
+          <div class="token-value">
+            <div class="token-credits" style="text-decoration:line-through; opacity:0.5;">100 HC</div>
+            <div class="token-expiry">Used in emergency</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- USER JOURNEY -->
+<section class="journey-section reveal" id="journey">
+  <span class="section-tag">User Journey</span>
+  <h2 class="section-title">How It Works,<br>Step by Step.</h2>
+  <div class="journey-steps">
+    <div class="journey-step">
+      <div class="step-num">01</div>
+      <span class="step-icon">💅</span>
+      <h3 class="step-title">Weekly Iron Check-In</h3>
+      <p class="step-desc">Take a photo of your fingernail under natural light. Our computer vision AI analyses pallor, ridging, and colouration to estimate iron levels — no blood test needed.</p>
+      <div class="step-detail">
+        <div class="step-detail-item"><span class="check">✓</span>Instant ML result in seconds</div>
+        <div class="step-detail-item"><span class="check">✓</span>Streak rewards for consistency</div>
+        <div class="step-detail-item"><span class="check">✓</span>Avatar updates in real time</div>
+      </div>
+    </div>
+    <div class="journey-step">
+      <div class="step-num">02</div>
+      <span class="step-icon">🏥</span>
+      <h3 class="step-title">Book Donation & Earn</h3>
+      <p class="step-desc">Schedule a donation at a nearby certified centre. After successful donation, a smart contract automatically mints HemoCredits to your BIO Ledger wallet.</p>
+      <div class="step-detail">
+        <div class="step-detail-item"><span class="check">✓</span>AI suggests optimal donation windows</div>
+        <div class="step-detail-item"><span class="check">✓</span>120 HemoCredits minted per donation</div>
+        <div class="step-detail-item"><span class="check">✓</span>Health report generated post-donation</div>
+      </div>
+    </div>
+    <div class="journey-step">
+      <div class="step-num">03</div>
+      <span class="step-icon">👨‍👩‍👧</span>
+      <h3 class="step-title">Protect Your Family Circle</h3>
+      <p class="step-desc">Transfer HemoCredits to family members. Credits unlock priority emergency access, waive replacement donor requirements, and cut paperwork — for you and your kin.</p>
+      <div class="step-detail">
+        <div class="step-detail-item"><span class="check">✓</span>Add up to 6 family members</div>
+        <div class="step-detail-item"><span class="check">✓</span>Credits transfer instantly, on-chain</div>
+        <div class="step-detail-item"><span class="check">✓</span>Priority queue in emergencies</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HYPERLOCAL DRONE MAP -->
+<section class="drone-section reveal" id="drone">
+  <span class="section-tag">Hyperlocal Grid</span>
+  <h2 class="section-title">Blood in Minutes,<br>Not Hours.</h2>
+  <p class="section-sub">AI dispatches the nearest drone or courier the moment an emergency request is logged. Real-time rerouting. Cold-chain integrity. City-wide coverage.</p>
+
+  <div class="drone-map">
+    <div class="drone-map-bg">
+      <!-- Drone nodes -->
+      <div class="drone-node" style="left:30%; top:35%;">
+        <div class="drone-dot drone-dot-red"></div>
+        <div class="drone-node-label">Blood Bank · Malviya Nagar</div>
+      </div>
+      <div class="drone-node" style="left:60%; top:25%;">
+        <div class="drone-dot drone-dot-teal"></div>
+        <div class="drone-node-label">Depot · Vaishali Nagar</div>
+      </div>
+      <div class="drone-node" style="left:45%; top:65%;">
+        <div class="drone-dot drone-dot-gold"></div>
+        <div class="drone-node-label">Hospital · SMS Jaipur</div>
+      </div>
+      <div class="drone-node" style="left:75%; top:55%;">
+        <div class="drone-dot drone-dot-red"></div>
+        <div class="drone-node-label">Depot · Sitapura</div>
+      </div>
+      <div class="drone-node" style="left:18%; top:60%;">
+        <div class="drone-dot drone-dot-teal"></div>
+        <div class="drone-node-label">Blood Bank · Tonk Road</div>
+      </div>
+
+      <!-- Drone icon -->
+      <div class="drone-icon-float" style="left:47%; top:40%;">🚁</div>
+
+      <!-- SVG connection lines -->
+      <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" xmlns="http://www.w3.org/2000/svg">
+        <line x1="30%" y1="35%" x2="45%" y2="65%" stroke="rgba(232,25,60,0.25)" stroke-width="1" stroke-dasharray="6,6"/>
+        <line x1="60%" y1="25%" x2="45%" y2="65%" stroke="rgba(14,207,192,0.2)" stroke-width="1" stroke-dasharray="6,6"/>
+        <line x1="75%" y1="55%" x2="45%" y2="65%" stroke="rgba(232,25,60,0.2)" stroke-width="1" stroke-dasharray="6,6"/>
+        <line x1="18%" y1="60%" x2="45%" y2="65%" stroke="rgba(14,207,192,0.2)" stroke-width="1" stroke-dasharray="6,6"/>
+        <line x1="30%" y1="35%" x2="60%" y2="25%" stroke="rgba(245,166,35,0.15)" stroke-width="1" stroke-dasharray="6,6"/>
+      </svg>
+
+      <!-- Status overlay -->
+      <div style="position:absolute; top:20px; right:20px; background:rgba(10,10,15,0.85); border:1px solid var(--glass-border); border-radius:12px; padding:16px; backdrop-filter:blur(12px);">
+        <div style="font-family:var(--font-mono); font-size:10px; color:var(--text-muted); letter-spacing:2px; margin-bottom:10px;">GRID STATUS</div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div style="display:flex; align-items:center; gap:8px; font-size:12px;"><div style="width:8px;height:8px;border-radius:50%;background:var(--teal);"></div> 12 Drones Active</div>
+          <div style="display:flex; align-items:center; gap:8px; font-size:12px;"><div style="width:8px;height:8px;border-radius:50%;background:var(--gold);"></div> 3 Couriers En Route</div>
+          <div style="display:flex; align-items:center; gap:8px; font-size:12px;"><div style="width:8px;height:8px;border-radius:50%;background:var(--red-glow);"></div> 2 Emergency Dispatches</div>
+        </div>
+      </div>
+
+      <div style="position:absolute; bottom:20px; left:20px; background:rgba(10,10,15,0.85); border:1px solid rgba(232,25,60,0.25); border-radius:10px; padding:12px 16px; backdrop-filter:blur(12px);">
+        <div style="font-family:var(--font-mono); font-size:10px; color:var(--red-glow); letter-spacing:2px; margin-bottom:4px;">🔴 EMERGENCY ACTIVE</div>
+        <div style="font-size:13px; font-weight:600;">AB- · SMS Hospital</div>
+        <div style="font-size:11px; color:var(--text-muted);">Drone ETA: <span style="color:var(--teal);">6 min</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAMILY CIRCLE -->
+<section class="family-section reveal" id="family">
+  <span class="section-tag">Family Protection</span>
+  <h2 class="section-title">Your Credits,<br>Their Safety.</h2>
+
+  <div class="family-layout">
+    <div class="family-circle-vis">
+      <div class="family-orbit family-orbit-1"></div>
+      <div class="family-orbit family-orbit-2"></div>
+      <div class="family-core">❤️</div>
+      <div class="family-member fm-1">👨</div>
+      <div class="family-member fm-2">👩</div>
+      <div class="family-member fm-3">👧</div>
+      <div class="family-member fm-4">👴</div>
+    </div>
+
+    <div class="family-info">
+      <p class="section-sub" style="margin-bottom:32px;">Transfer your HemoCredits to up to 6 family members. They inherit your priority access, paperwork waivers, and emergency queue position — even if they've never donated themselves.</p>
+
+      <div class="family-transfer-card">
+        <div class="transfer-header">
+          <span class="transfer-title">👨 Dad — Rajesh Kumar</span>
+          <span class="transfer-amount">80 HC</span>
+        </div>
+        <div class="transfer-bar"><div class="transfer-fill" style="width:66%;"></div></div>
+        <div class="transfer-meta"><span>0 HC</span><span>80 / 120 HC</span></div>
+      </div>
+
+      <div class="family-transfer-card">
+        <div class="transfer-header">
+          <span class="transfer-title">👩 Mom — Sunita Kumar</span>
+          <span class="transfer-amount">60 HC</span>
+        </div>
+        <div class="transfer-bar"><div class="transfer-fill" style="width:50%;"></div></div>
+        <div class="transfer-meta"><span>0 HC</span><span>60 / 120 HC</span></div>
+      </div>
+
+      <div class="family-transfer-card">
+        <div class="transfer-header">
+          <span class="transfer-title">👧 Sister — Priya Kumar</span>
+          <span class="transfer-amount">40 HC</span>
+        </div>
+        <div class="transfer-bar"><div class="transfer-fill" style="width:33%;"></div></div>
+        <div class="transfer-meta"><span>0 HC</span><span>40 / 120 HC</span></div>
+      </div>
+
+      <button class="btn-primary" style="margin-top:24px; width:100%; text-align:center; display:block;">+ Add Family Member</button>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section reveal">
+  <span class="section-tag">Join The Network</span>
+  <h2 class="section-title" style="position:relative; z-index:2;">
+    One Drop.<br>
+    <span style="color: var(--red-glow);">Infinite Protection.</span>
+  </h2>
+  <p class="section-sub" style="max-width:480px; margin: 16px auto 0; position:relative; z-index:2;">Start your HemoChain journey today. Your blood is your most valuable asset — secure your family's future with every donation.</p>
+  <div class="cta-actions" style="position:relative; z-index:2;">
+    <button class="btn-primary">🩸 Donate & Earn Credits</button>
+    <button class="btn-secondary">Download App</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Hemo<span>Chain</span></div>
+  <div class="footer-copy">© 2026 HemoChain. Built with 🩸 by BTech + Forensic Team.</div>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Regulators</a>
+    <a href="#">API</a>
+    <a href="#">Contact</a>
+  </div>
+</footer>
+
+<script>
+// --- CURSOR ---
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  setTimeout(() => {
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+  }, 80);
+});
+
+// --- COUNT UP ANIMATION ---
+function countUp(el, target, duration = 2000) {
+  const start = performance.now();
+  const update = (now) => {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.floor(eased * target).toLocaleString();
+    if (progress < 1) requestAnimationFrame(update);
+  };
+  requestAnimationFrame(update);
+}
+document.querySelectorAll('[data-count]').forEach(el => {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { countUp(el, +el.dataset.count); io.disconnect(); }
+    });
+  }, { threshold: 0.5 });
+  io.observe(el);
+});
+
+// --- SCROLL REVEAL ---
+const reveals = document.querySelectorAll('.reveal');
+const io2 = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+reveals.forEach(el => io2.observe(el));
+
+// --- IRON AVATAR LOGIC ---
+const states = {
+  optimal: {
+    color: '#E8193C', glowOpacity: 0.9, eyeRy: 9,
+    browPath: ['M100,88 Q107,84 114,88', 'M126,88 Q133,84 140,88'],
+    mouth: 'M110,118 Q120,126 130,118',
+    cheekOpacity: 0.25, bodyStroke: '#E8193C',
+    mood: 'STATUS: HEALTHY & ENERGISED 💪'
+  },
+  low: {
+    color: '#888', glowOpacity: 0.3, eyeRy: 7,
+    browPath: ['M100,91 Q107,89 114,91', 'M126,91 Q133,89 140,91'],
+    mouth: 'M110,120 Q120,120 130,120',
+    cheekOpacity: 0.05, bodyStroke: '#555',
+    mood: 'STATUS: LOW IRON — EAT MORE LEAFY GREENS 🥬'
+  },
+  critical: {
+    color: '#444', glowOpacity: 0.05, eyeRy: 5,
+    browPath: ['M100,93 Q107,91 114,93', 'M126,93 Q133,91 140,93'],
+    mouth: 'M112,122 Q120,118 128,122',
+    cheekOpacity: 0.02, bodyStroke: '#333',
+    mood: 'STATUS: CRITICAL — SEE A DOCTOR IMMEDIATELY ⚠️'
+  },
+  peak: {
+    color: '#FFD166', glowOpacity: 1.0, eyeRy: 10,
+    browPath: ['M100,85 Q107,81 114,85', 'M126,85 Q133,81 140,85'],
+    mouth: 'M108,117 Q120,128 132,117',
+    cheekOpacity: 0.4, bodyStroke: '#FFD166',
+    mood: 'STATUS: PEAK CONDITION — READY TO DONATE! 🌟'
+  }
+};
+
+let currentLevel = 74;
+let currentState = 'optimal';
+
+function setIronLevel(level, stateName) {
+  currentLevel = level;
+  currentState = stateName;
+
+  document.getElementById('ironFill').style.width = level + '%';
+  document.getElementById('ironPercent').textContent = level + '%';
+  document.getElementById('ironLevelText').textContent = level + '%';
+
+  document.querySelectorAll('.iron-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+
+  const s = states[stateName];
+  const svg = document.getElementById('avatarSvg');
+
+  // Update colors
+  svg.querySelectorAll('[stroke="#E8193C"], [stroke="#888"], [stroke="#444"], [stroke="#FFD166"], [stroke="#555"], [stroke="#333"]').forEach(el => {
+    if (el.id !== 'ironRing') el.setAttribute('stroke', s.bodyStroke);
+  });
+  document.getElementById('ironRing').setAttribute('stroke', s.color);
+  document.getElementById('avatarGlowCircle').setAttribute('opacity', s.glowOpacity);
+
+  // Update eyes
+  document.getElementById('eyeL').setAttribute('ry', s.eyeRy);
+  document.getElementById('eyeR').setAttribute('ry', s.eyeRy);
+  document.getElementById('eyeL').setAttribute('fill', s.color);
+  document.getElementById('eyeR').setAttribute('fill', s.color);
+
+  // Update brows
+  document.getElementById('browL').setAttribute('d', s.browPath[0]);
+  document.getElementById('browR').setAttribute('d', s.browPath[1]);
+  document.getElementById('browL').setAttribute('stroke', s.color);
+  document.getElementById('browR').setAttribute('stroke', s.color);
+
+  // Update mouth
+  document.getElementById('avatarMouth').setAttribute('d', s.mouth);
+  document.getElementById('avatarMouth').setAttribute('stroke', s.color);
+
+  // Update cheeks
+  document.getElementById('cheekL').setAttribute('opacity', s.cheekOpacity);
+  document.getElementById('cheekR').setAttribute('opacity', s.cheekOpacity);
+
+  // Update heart
+  document.getElementById('heartPulse').querySelector('path').setAttribute('fill', s.color);
+
+  // Particles
+  document.getElementById('particles').setAttribute('opacity', level > 50 ? 1 : 0.2);
+
+  // Mood label
+  document.getElementById('avatarMoodLabel').textContent = s.mood;
+  document.getElementById('avatarMoodLabel').style.color = s.color;
+
+  // Update iron ring dashoffset
+  const circumference = 2 * Math.PI * 50;
+  const offset = circumference * (1 - level / 100);
+  document.getElementById('ironRing').setAttribute('stroke-dashoffset', offset);
+
+  // Bar color
+  const colors = {
+    optimal: 'linear-gradient(90deg, #E8193C, #F5A623)',
+    low: 'linear-gradient(90deg, #888, #aaa)',
+    critical: 'linear-gradient(90deg, #444, #666)',
+    peak: 'linear-gradient(90deg, #FFD166, #F5A623)'
+  };
+  document.getElementById('ironFill').style.background = colors[stateName];
+}
+
+// --- MEAL ANALYSIS ---
+const meals = {
+  daal: {
+    title: '🍲 Dal Chawal — Iron Analysis',
+    ingredients: [
+      { emoji: '🫘', name: 'Masoor Dal', pct: 80, mg: '3.3 mg' },
+      { emoji: '🍚', name: 'Rice', pct: 20, mg: '0.8 mg' },
+      { emoji: '🧅', name: 'Onion', pct: 12, mg: '0.2 mg' },
+      { emoji: '🍅', name: 'Tomato', pct: 15, mg: '0.3 mg' },
+    ],
+    total: '4.6 mg',
+    suggestion: 'Good base! Add a squeeze of <strong style="color:var(--text)">lemon juice</strong> to triple iron absorption. Pair with <strong style="color:var(--text)">spinach sabzi</strong> (+3.6mg) to hit 55% of your daily target in one meal.'
+  },
+  salad: {
+    title: '🥗 Iron Power Salad — Analysis',
+    ingredients: [
+      { emoji: '🥬', name: 'Spinach', pct: 95, mg: '3.6 mg' },
+      { emoji: '🥦', name: 'Broccoli', pct: 60, mg: '0.7 mg' },
+      { emoji: '🫘', name: 'Kidney Beans', pct: 70, mg: '2.6 mg' },
+      { emoji: '🌰', name: 'Pumpkin Seeds', pct: 85, mg: '4.2 mg' },
+    ],
+    total: '11.1 mg',
+    suggestion: 'Excellent iron-rich choice! Add <strong style="color:var(--text)">vitamin C (kiwi or bell pepper)</strong> as dressing for maximum absorption. This meal covers <strong style="color:var(--text)">62%</strong> of your daily iron goal!'
+  },
+  poha: {
+    title: '🍽 Poha Breakfast — Analysis',
+    ingredients: [
+      { emoji: '🍘', name: 'Poha (Flattened Rice)', pct: 55, mg: '2.0 mg' },
+      { emoji: '🥜', name: 'Peanuts', pct: 40, mg: '0.6 mg' },
+      { emoji: '🧅', name: 'Onion', pct: 12, mg: '0.2 mg' },
+      { emoji: '🍋', name: 'Lemon Juice', pct: 10, mg: '+absorption↑' },
+    ],
+    total: '2.8 mg',
+    suggestion: 'Decent start! The lemon juice is smart — it boosts iron uptake. Consider adding <strong style="color:var(--text)">a handful of spinach</strong> or a <strong style="color:var(--text)">boiled egg</strong> to strengthen this meal before donation day.'
+  }
+};
+
+function loadSampleMeal(key) {
+  const m = meals[key];
+  document.getElementById('mealResultTitle').textContent = m.title;
+  document.getElementById('ingredientList').innerHTML = m.ingredients.map(i => `
+    <div class="ingredient-row">
+      <div class="ingredient-name"><span class="ingredient-emoji">${i.emoji}</span> ${i.name}</div>
+      <div class="iron-bar-wrap"><div class="iron-bar-bg"><div class="iron-bar-fill" style="width:${i.pct}%"></div></div></div>
+      <div class="iron-mg">${i.mg}</div>
+    </div>
+  `).join('') + `
+    <div class="ingredient-row" style="border-bottom:none;">
+      <div class="ingredient-name"><span class="ingredient-emoji">⚗️</span> Total Iron</div>
+      <div class="iron-bar-wrap"><div class="iron-bar-bg"><div class="iron-bar-fill" style="width:70%; background: linear-gradient(90deg, var(--teal), var(--gold))"></div></div></div>
+      <div class="iron-mg" style="color: var(--gold); font-weight:700;">${m.total}</div>
+    </div>
+  `;
+  document.getElementById('aiSuggestionText').innerHTML = m.suggestion;
+}
+
+function runMealAnalysis() {
+  const keys = Object.keys(meals);
+  const key = keys[Math.floor(Math.random() * keys.length)];
+  document.getElementById('mealAnalysing').style.display = 'block';
+  setTimeout(() => {
+    document.getElementById('mealAnalysing').style.display = 'none';
+    loadSampleMeal(key);
+  }, 1800);
+}
+
+// --- MINT CREDIT ---
+let creditBalance = 340;
+function mintCredit() {
+  const notif = document.getElementById('mintNotif');
+  notif.style.display = 'block';
+  creditBalance += 120;
+  document.querySelector('.wallet-balance').textContent = creditBalance;
+  setTimeout(() => { notif.style.display = 'none'; }, 4000);
+
+  // Add new token card to top of list
+  const newCard = document.createElement('div');
+  newCard.className = 'token-card';
+  newCard.style.borderColor = 'rgba(245,166,35,0.4)';
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+  newCard.innerHTML = `
+    <div class="token-icon">🩸</div>
+    <div class="token-info">
+      <div class="token-id">#HC-2948</div>
+      <div class="token-name">O+ Donation</div>
+      <div class="token-meta">Just Now · ${dateStr}</div>
+      <span class="token-badge badge-active">Active</span>
+    </div>
+    <div class="token-value">
+      <div class="token-credits">120 HC</div>
+      <div class="token-expiry">Exp: 2028</div>
+    </div>
+  `;
+  const list = document.getElementById('tokenList');
+  list.insertBefore(newCard, list.firstChild);
+  setTimeout(() => { newCard.style.borderColor = ''; }, 3000);
+}
+
+function transferCredits() {
+  alert('Credits transferred to Family Circle! Your loved ones now have priority emergency access.');
+}
+
+// Initialize iron ring dashoffset
+(function() {
+  const circumference = 2 * Math.PI * 50;
+  const offset = circumference * (1 - 0.74);
+  document.getElementById('ironRing').setAttribute('stroke-dasharray', circumference);
+  document.getElementById('ironRing').setAttribute('stroke-dashoffset', offset);
+})();
+
+// Load initial meal
+window.addEventListener('DOMContentLoaded', () => { loadSampleMeal('daal'); });
+</script>
+</body>
+</html>
